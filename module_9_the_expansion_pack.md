@@ -34,6 +34,14 @@ print(math.sqrt(16))          # Square root of 16 (4.0)
 ## 2. Installing External Packages with `pip`
 Some modules aren't built-in. They are created by the community and hosted on a place called **PyPI** (Python Package Index). To install them, we use a tool called `pip` in the terminal.
 
+> **🤖 PyBot says:** *"Hold your circuits, Human! Before you run `pip install`, let's set up a **Virtual Environment** first. Think of it as a protective forcefield for your project—it keeps all your expansion packs in one safe place so they don't mess up your operating system's brain! Run this in your terminal before installing anything:*
+>
+> ```
+> python -m venv .venv
+> ```
+>
+> *Then activate it (on Windows: `.venv\Scripts\activate`, on Mac/Linux: `source .venv/bin/activate`). Now your `pip install` spells are safely contained!"*
+
 **How to install a package:**
 Open your terminal (at the bottom of VS Code) and type:
 `pip install requests`
