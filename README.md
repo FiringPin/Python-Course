@@ -14,6 +14,10 @@ The course is divided into four major phases:
 
 If you are a student, start with the [Student Guide](student_guide.md) to set up your environment, then follow the [Course Progress Checklist](course_progress_checklist.md) to track your journey.
 
+## 👩‍🏫 For Instructors
+
+- [Teacher's Key: Solutions for all quests](teachers_key.md) — Working Python solutions for every quest and level-up challenge in the course.
+
 ## 🛠️ Technologies Used
 - **Language:** Python 3.x
 - **Editor:** Visual Studio Code (Recommended)

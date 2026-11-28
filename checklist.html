@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Quest | Progress Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        .checklist-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .student-id {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid var(--accent-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .student-id h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .name-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        #studentName {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--highlight-color);
+            background: rgba(0,0,0,0.3);
+            color: var(--text-main);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            width: 260px;
+            text-align: center;
+        }
+
+        #studentName::placeholder {
+            color: var(--text-muted);
+        }
+
+        .progress-strip {
+            background: rgba(0,0,0,0.4);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--accent-color);
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), var(--gold));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-color);
+            margin-top: 8px;
+        }
+
+        .phase {
+            margin-bottom: 50px;
+        }
+
+        .phase-title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--highlight-color);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            text-shadow: 0 0 5px var(--highlight-color);
+            border-bottom: 2px solid var(--highlight-color);
+            padding-bottom: 10px;
+        }
+
+        .module-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: var(--transition);
+        }
+
+        .module-card:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 5px 20px rgba(57, 255, 20, 0.15);
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .module-title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--gold);
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .module-progress {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .checklist-item:hover {
+            color: var(--accent-color);
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .checklist-item.completed {
+            opacity: 0.6;
+        }
+
+        .checklist-item.completed .item-text {
+            text-decoration: line-through;
+            color: var(--accent-color);
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 50px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-reset {
+            background: var(--highlight-color);
+            color: var(--bg-color);
+        }
+
+        .btn-reset:hover {
+            box-shadow: 0 0 20px var(--highlight-color);
+        }
+
+        .btn-export {
+            background: var(--gold);
+            color: var(--bg-color);
+        }
+
+        .btn-export:hover {
+            box-shadow: 0 0 20px var(--gold);
+        }
+
+        .celebration {
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .celebration.show {
+            display: block;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .back-link a {
+            color: var(--highlight-color);
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .back-link a:hover {
+            color: var(--text-main);
+            text-shadow: 0 0 10px var(--highlight-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <header style="text-align: center; margin-bottom: 40px;">
+            <div class="logo-area">
+                <span class="glitch" data-text="PYTHON QUEST">PYTHON QUEST</span>
+            </div>
+            <p class="subtitle">Track Your Progress, Adventurer</p>
+        </header>
+
+        <div class="checklist-container">
+            <!-- Student Identity -->
+            <div class="student-id">
+                <h2>🤖 PyBot's Registry</h2>
+                <div class="name-input-group">
+                    <label for="studentName" style="color: var(--text-main); font-weight: bold; font-family: 'Orbitron', sans-serif;">Enter your name, Adventurer:</label>
+                    <input type="text" id="studentName" placeholder="e.g., Nova" maxlength="30">
+                </div>
+                <div class="progress-strip">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-text" id="progressText">0% Complete</div>
+            </div>
+
+            <!-- Phase 1 -->
+            <section class="phase">
+                <h2 class="phase-title">Phase 1: The Launchpad</h2>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Module 1: Hello, World!</h3>
+                        <span class="module-progress" id="mod1-prog">0/4</span>
+                    </div>
+                    <div class="checklist-item" data-module="module1" data-index="0">
+                        <input type="checkbox" id="m1i0">
+                        <span class="item-text">Student Guide: Environment set up (Python & VS Code)</span>
+                    </div>
+                    <div class="checklist-item" data-module="module1" data-index="1">
+                        <input type="checkbox" id="m1i1">
+                        <span class="item-text">Ran first <code>print()</code> statement</span>
+                    </div>
+                    <div class="checklist-item" data-module="module1" data-index="2">
+                        <input type="checkbox" id="m1i2">
+                        <span class="item-text">Understands strings and comments</span>
+                    </div>
+                    <div class="checklist-item" data-module="module1" data-index="3">
+                        <input type="checkbox" id="m1i3">
+                        <span class="item-text">Completed "Digital Greeting Card" quest</span>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Module 2: The Toolbox</h3>
+                        <span class="module-progress" id="mod2-prog">0/4</span>
+                    </div>
+                    <div class="checklist-item" data-module="module2" data-index="0">
+                        <input type="checkbox" id="m2i0">
+                        <span class="item-text">Understands variables and snake_case</span>
+                    </div>
+                    <div class="checklist-item" data-module="module2" data-index="1">
+                        <input type="checkbox" id="m2i1">
+                        <span class="item-text">Can distinguish between <code>int</code>, <code>float</code>, <code>str</code>, and <code>bool</code></span>
+                    </div>
+                    <div class="checklist-item" data-module="module2" data-index="2">
+                        <input type="checkbox" id="m2i2">
+                        <span class="item-text">Successfully used <code>input()</code> and type conversion</span>
+                    </div>
+                    <div class="checklist-item" data-module="module2" data-index="3">
+                        <input type="checkbox" id="m2i3">
+                        <span class="item-text">Completed "Mad Libs Generator" quest</span>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Module 3: The Crossroads</h3>
+                        <span class="module-progress" id="mod3-prog">0/4</span>
+                    </div>
+                    <div class="checklist-item" data-module="module3" data-index="0">
+                        <input type="checkbox" id="m3i0">
+                        <span class="item-text">Understands <code>if</code>, <code>elif</code>, and <code>else</code></span>
+                    </div>
+                    <div class="checklist-item" data-module="module3" data-index="1">
+                        <input type="checkbox" id="m3i1">
+                        <span class="item-text">Can use comparison operators (<code>==</code>, <code>!=</code>, <code>&gt;</code>, etc.)</span>
+                    </div>
+                    <div class="checklist-item" data-module="module3" data-index="2">
+                        <input type="checkbox" id="m3i2">
+                        <span class="item-text">Understands Python indentation</span>
+                    </div>
+                    <div class="checklist-item" data-module="module3" data-index="3">
+                        <input type="checkbox" id="m3i3">
+                        <span class="item-text">Completed "The Mystery Door" quest</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phase 2 -->
+            <section class="phase">
+                <h2 class="phase-title">Phase 2: The Engine</h2>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Module 4: The Time Loop</h3>
+                        <span class="module-progress" id="mod4-prog">0/4</span>
+                    </div>
+                    <div class="checklist-item" data-module="module4" data-index="0">
+                        <input type="checkbox" id="m4i0">
+                        <span class="item-text">Understands <code>while</code> loops</span>
+                    </div>
+                    <div class="checklist-item" data-module="module4" data-index="1">
+                        <input type="checkbox" id="m4i1">
+                        <span class="item-text">Understands <code>for</code> loops and <code>range()</code></span>
+                    </div>
+                    <div class="checklist-item" data-module="module4" data-index="2">
+                        <input type="checkbox" id="m4i2">
+                        <span class="item-text">Knows how to use <code>break</code> and <code>continue</code></span>
+                    </div>
+                    <div class="checklist-item" data-module="module4" data-index="3">
+                        <input type="checkbox" id="m4i3">
+                        <span class="item-text">Completed "Number Guessing Game" quest</span>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Module 5: The Spellbook</h3>
+                        <span class="module-progress" id="mod5-prog">0/4</span>
+                    </div>
+                    <div class="checklist-item" data-module="module5" data-index="0">
+                        <input type="checkbox" id="m5i0">
+                        <span class="item-text">Can define functions using <code>def</code></span>
+                    </div>
+                    <div class="checklist-item" data-module="module5" data-index="1">
+                        <input type="checkbox" id="m5i1">
+                        <span class="item-text">Understands arguments and return values</span>
+                    </div>
+                    <div class="checklist-item" data-module="module5" data-index="2">
+                        <input type="checkbox" id="m5i2">
+                        <span class="item-text">Understands local vs global scope</span>
+                    </div>
+                    <div class="checklist-item" data-module="module5" data-index="3">
+                        <input type="checkbox" id="m5i3">
+                        <span class="item-text">Completed "The Super Calculator" quest</span>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Module 6: The Vault</h3>
+                        <span class="module-progress" id="mod6-prog">0/4</span>
+                    </div>
+                    <div class="checklist-item" data-module="module6" data-index="0">
+                        <input type="checkbox" id="m6i0">
+                        <span class="item-text">Can create and manipulate Lists</span>
+                    </div>
+                    <div class="checklist-item" data-module="module6" data-index="1">
+                        <input type="checkbox" id="m6i1">
+                        <span class="item-text">Understands Dictionaries (key-value pairs)</span>
+                    </div>
+                    <div class="checklist-item" data-module="module6" data-index="2">
+                        <input type="checkbox" id="m6i2">
+                        <span class="item-text">Knows the difference between Tuples and Lists</span>
+                    </div>
+                    <div class="checklist-item" data-module="module6" data-index="3">
+                        <input type="checkbox" id="m6i3">
+                        <span class="item-text">Completed "Galactic Inventory" quest</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phase 3 -->
+            <section class="phase">
+                <h2 class="phase-title">Phase 3: The Architect</h2>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Module 7: The Archive</h3>
+                        <span class="module-progress" id="mod7-prog">0/3</span>
+                    </div>
+                    <div class="checklist-item" data-module="module7" data-index="0">
+                        <input type="checkbox" id="m7i0">
+                        <span class="item-text">Can open, read, and write to text files</span>
+                    </div>
+                    <div class="checklist-item" data-module="module7" data-index="1">
+                        <input type="checkbox" id="m7i1">
+                        <span class="item-text">Uses the <code>with</code> statement for file safety</span>
+                    </div>
+                    <div class="checklist-item" data-module="module7" data-index="2">
+                        <input type="checkbox" id="m7i2">
+                        <span class="item-text">Completed "The Secret Diary" quest</span>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Module 8: The Safety Net</h3>
+                        <span class="module-progress" id="mod8-prog">0/3</span>
+                    </div>
+                    <div class="checklist-item" data-module="module8" data-index="0">
+                        <input type="checkbox" id="m8i0">
+                        <span class="item-text">Understands <code>try</code>, <code>except</code>, and <code>finally</code></span>
+                    </div>
+                    <div class="checklist-item" data-module="module8" data-index="1">
+                        <input type="checkbox" id="m8i1">
+                        <span class="item-text">Can handle common errors (<code>ValueError</code>, <code>TypeError</code>)</span>
+                    </div>
+                    <div class="checklist-item" data-module="module8" data-index="2">
+                        <input type="checkbox" id="m8i2">
+                        <span class="item-text">Completed "Uncrashable Form" quest</span>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Module 9: The Expansion Pack</h3>
+                        <span class="module-progress" id="mod9-prog">0/4</span>
+                    </div>
+                    <div class="checklist-item" data-module="module9" data-index="0">
+                        <input type="checkbox" id="m9i0">
+                        <span class="item-text">Can import standard modules (<code>random</code>, <code>math</code>, <code>datetime</code>)</span>
+                    </div>
+                    <div class="checklist-item" data-module="module9" data-index="1">
+                        <input type="checkbox" id="m9i1">
+                        <span class="item-text">Knows how to install external packages via <code>pip</code></span>
+                    </div>
+                    <div class="checklist-item" data-module="module9" data-index="2">
+                        <input type="checkbox" id="m9i2">
+                        <span class="item-text">Completed "Automated Dice Roller" quest</span>
+                    </div>
+                    <div class="checklist-item" data-module="module9" data-index="3">
+                        <input type="checkbox" id="m9i3">
+                        <span class="item-text">Understands Virtual Environments (<code>venv</code>)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phase 4 -->
+            <section class="phase">
+                <h2 class="phase-title">Phase 4: The Final Boss</h2>
+
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-title">Capstone Project</h3>
+                        <span class="module-progress" id="mod10-prog">0/5</span>
+                    </div>
+                    <div class="checklist-item" data-module="capstone" data-index="0">
+                        <input type="checkbox" id="m10i0">
+                        <span class="item-text">Project chosen and planned</span>
+                    </div>
+                    <div class="checklist-item" data-module="capstone" data-index="1">
+                        <input type="checkbox" id="m10i1">
+                        <span class="item-text">Bronze Tier (MVP) completed</span>
+                    </div>
+                    <div class="checklist-item" data-module="capstone" data-index="2">
+                        <input type="checkbox" id="m10i2">
+                        <span class="item-text">Silver Tier (Intermediate) completed</span>
+                    </div>
+                    <div class="checklist-item" data-module="capstone" data-index="3">
+                        <input type="checkbox" id="m10i3">
+                        <span class="item-text">Gold Tier (Advanced) completed</span>
+                    </div>
+                    <div class="checklist-item" data-module="capstone" data-index="4">
+                        <input type="checkbox" id="m10i4">
+                        <span class="item-text">Final code reviewed and cleaned</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="actions">
+                <button class="btn btn-reset" id="resetBtn">🔄 Reset My Progress</button>
+                <button class="btn btn-export" id="exportBtn">💾 Download Progress</button>
+            </div>
+
+            <div class="celebration" id="celebration">
+                <h2 style="color: var(--gold); font-family: 'Orbitron', sans-serif;">🎉 QUEST COMPLETE! 🎉</h2>
+                <p style="color: var(--accent-color); font-size: 1.2rem;">You've mastered Python Quest, Adventurer! PyBot is proud of you!</p>
+            </div>
+
+            <div class="back-link">
+                <a href="index.html">← Back to Quest Map</a>
+            </div>
+        </div>
+
+        <footer style="text-align: center; margin-top: 60px; padding-bottom: 40px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <p style="color: var(--text-muted); font-size: 0.8rem;">&copy; 2026 Python Quest | Powered by PyBot</p>
+        </footer>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'pythonQuest_progress';
+
+        // Module structure: id -> { totalItems, elementIds }
+        const modules = {
+            module1: { total: 4, displayId: 'mod1-prog' },
+            module2: { total: 4, displayId: 'mod2-prog' },
+            module3: { total: 4, displayId: 'mod3-prog' },
+            module4: { total: 4, displayId: 'mod4-prog' },
+            module5: { total: 4, displayId: 'mod5-prog' },
+            module6: { total: 4, displayId: 'mod6-prog' },
+            module7: { total: 3, displayId: 'mod7-prog' },
+            module8: { total: 3, displayId: 'mod8-prog' },
+            module9: { total: 4, displayId: 'mod9-prog' },
+            capstone: { total: 5, displayId: 'mod10-prog' },
+        };
+
+        const studentNameInput = document.getElementById('studentName');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const celebration = document.getElementById('celebration');
+        const resetBtn = document.getElementById('resetBtn');
+        const exportBtn = document.getElementById('exportBtn');
+
+        let currentStudent = '';
+        let allProgress = {};
+
+        // Load all progress from localStorage
+        function loadAllProgress() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        }
+
+        // Save all progress to localStorage
+        function saveAllProgress() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
+        }
+
+        // Get this student's progress object
+        function getStudentProgress() {
+            if (!currentStudent) return {};
+            return allProgress[currentStudent] || {};
+        }
+
+        // Save this student's progress
+        function saveStudentProgress(progress) {
+            if (!currentStudent) return;
+            allProgress[currentStudent] = progress;
+            saveAllProgress();
+        }
+
+        // Update a single checkbox
+        function toggleItem(moduleId, itemIndex, checked) {
+            const progress = getStudentProgress();
+            const moduleKey = moduleId;
+            if (!progress[moduleKey]) progress[moduleKey] = [];
+
+            if (checked) {
+                if (!progress[moduleKey].includes(itemIndex)) {
+                    progress[moduleKey].push(itemIndex);
+                    progress[moduleKey].sort((a, b) => a - b);
+                }
+            } else {
+                progress[moduleKey] = progress[moduleKey].filter(i => i !== itemIndex);
+            }
+
+            saveStudentProgress(progress);
+            render();
+        }
+
+        // Render the entire checklist based on saved state
+        function render() {
+            const studentProgress = getStudentProgress();
+            let totalChecked = 0;
+            let totalItems = 0;
+
+            for (const [moduleId, info] of Object.entries(modules)) {
+                const checked = studentProgress[moduleId] || [];
+                const modChecked = checked.length;
+                totalChecked += modChecked;
+                totalItems += info.total;
+
+                // Update module progress text
+                const progEl = document.getElementById(info.displayId);
+                if (progEl) {
+                    progEl.textContent = `${modChecked}/${info.total}`;
+                }
+
+                // Update each checkbox
+                for (let i = 0; i < info.total; i++) {
+                    const cb = document.getElementById(`${moduleId.charAt(0)}${moduleId.slice(1)}i${i}`);
+                    // Fallback: build id from module+index pattern used in HTML
+                    const actualId = moduleId + 'i' + i;
+                    const cbEl = document.getElementById(actualId);
+                    if (cbEl) {
+                        cbEl.checked = checked.includes(i);
+                        const itemEl = cbEl.closest('.checklist-item');
+                        if (checked.includes(i)) {
+                            itemEl.classList.add('completed');
+                        } else {
+                            itemEl.classList.remove('completed');
+                        }
+                    }
+                }
+            }
+
+            // Update overall progress
+            const pct = totalItems > 0 ? Math.round((totalChecked / totalItems) * 100) : 0;
+            progressBar.style.width = `${pct}%`;
+            progressText.textContent = `${pct}% Complete`;
+
+            // Show celebration if 100%
+            if (pct === 100 && totalItems > 0) {
+                celebration.classList.add('show');
+            } else {
+                celebration.classList.remove('show');
+            }
+        }
+
+        // Handle name change
+        studentNameInput.addEventListener('change', () => {
+            const newName = studentNameInput.value.trim();
+            if (newName === currentStudent) return;
+
+            currentStudent = newName;
+            render();
+        });
+
+        // Also listen to input for immediate feedback
+        studentNameInput.addEventListener('input', () => {
+            // Don't auto-save on every keystroke, but we can track the current name
+        });
+
+        // Reset progress for current student
+        resetBtn.addEventListener('click', () => {
+            if (!currentStudent) {
+                alert('Please enter your name first!');
+                return;
+            }
+            if (confirm('Are you sure you want to reset all your progress? This cannot be undone!')) {
+                allProgress[currentStudent] = {};
+                saveAllProgress();
+                render();
+            }
+        });
+
+        // Export progress as a text file
+        exportBtn.addEventListener('click', () => {
+            if (!currentStudent) {
+                alert('Please enter your name first!');
+                return;
+            }
+
+            const progress = getStudentProgress();
+            let content = `Python Quest Progress Tracker\nStudent: ${currentStudent}\nDate: ${new Date().toLocaleDateString()}\n`;
+            content += '='.repeat(50) + '\n\n';
+
+            for (const [moduleId, info] of Object.entries(modules)) {
+                const checked = progress[moduleId] || [];
+                content += `${moduleId.toUpperCase()}:\n`;
+                // We need the item labels - let's reconstruct from DOM
+                for (let i = 0; i < info.total; i++) {
+                    const cbEl = document.getElementById(moduleId + 'i' + i);
+                    const label = cbEl ? cbEl.closest('.checklist-item').querySelector('.item-text').textContent : `Item ${i + 1}`;
+                    const isDone = checked.includes(i) ? '✅' : '⬜';
+                    content += `  ${isDone} ${label}\n`;
+                }
+                content += `\n`;
+            }
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `python-quest-progress-${currentStudent}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // Initialize
+        allProgress = loadAllProgress();
+        render();
+    </script>
+</body>
+</html>
