@@ -1,4 +1,5 @@
 # 🛡️ Module 8: The Safety Net
+![The Safety Net](Images/Python_Quest_Images/08_Module_8_The_Safety_Net.jpg)
 **Quest 8: Deflecting the Red Text**
 
 You've probably seen it by now: the scary red text that appears when your program crashes. This is called an **Exception**. Up until now, we've tried to avoid errors by writing "perfect" code, but in the real world, users do unpredictable things. Instead of trying to avoid errors, we learn to **catch** them.

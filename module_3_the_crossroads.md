@@ -1,4 +1,5 @@
 # 🛣️ Module 3: The Crossroads
+![The Crossroads](Images/Python_Quest_Images/03_Module_3_The_Crossroads.jpg)
 **Quest 3: Making Decisions**
 
 Up until now, your programs have been like a train on a track—they only go in one direction. But real programs need to make choices. Today, we learn how to give your code a "brain" using **Conditionals**.

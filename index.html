@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
     <div class="overlay"></div>
@@ -20,30 +21,30 @@
         </header>
 
         <nav class="top-nav">
-            <a href="student_guide.md" class="nav-btn">🚀 Student Guide</a>
-            <a href="course_progress_checklist.md" class="nav-btn">📋 Progress Tracker</a>
+            <a href="#student-guide" class="nav-btn">🚀 Student Guide</a>
+            <a href="#checklist" class="nav-btn">📋 Progress Tracker</a>
         </nav>
 
-        <main class="quest-map">
+        <main class="quest-map" id="map-view">
             <!-- Phase 1 -->
             <section class="phase">
                 <h2 class="phase-title">Phase 1: The Launchpad</h2>
                 <div class="grid">
-                    <a href="module_1_hello_world.md" class="quest-card">
+                    <a href="#" class="quest-card" data-file="module_1_hello_world.md">
                         <div class="card-id">01</div>
                         <div class="card-content">
                             <h3>Hello, World!</h3>
                             <p>The First Spark of Code</p>
                         </div>
                     </a>
-                    <a href="module_2_the_toolbox.md" class="quest-card">
+                    <a href="#" class="quest-card" data-file="module_2_the_toolbox.md">
                         <div class="card-id">02</div>
                         <div class="card-content">
                             <h3>The Toolbox</h3>
                             <p>Collecting Your Gear</p>
                         </div>
                     </a>
-                    <a href="module_3_the_crossroads.md" class="quest-card">
+                    <a href="#" class="quest-card" data-file="module_3_the_crossroads.md">
                         <div class="card-id">03</div>
                         <div class="card-content">
                             <h3>The Crossroads</h3>
@@ -57,21 +58,21 @@
             <section class="phase">
                 <h2 class="phase-title">Phase 2: The Engine</h2>
                 <div class="grid">
-                    <a href="module_4_the_time_loop.md" class="quest-card">
+                    <a href="#" class="quest-card" data-file="module_4_the_time_loop.md">
                         <div class="card-id">04</div>
                         <div class="card-content">
                             <h3>The Time Loop</h3>
                             <p>Mastering Repetition</p>
                         </div>
                     </a>
-                    <a href="module_5_the_spellbook.md" class="quest-card">
+                    <a href="#" class="quest-card" data-file="module_5_the_spellbook.md">
                         <div class="card-id">05</div>
                         <div class="card-content">
                             <h3>The Spellbook</h3>
                             <p>Creating Custom Commands</p>
                         </div>
                     </a>
-                    <a href="module_6_the_vault.md" class="quest-card">
+                    <a href="#" class="quest-card" data-file="module_6_the_vault.md">
                         <div class="card-id">06</div>
                         <div class="card-content">
                             <h3>The Vault</h3>
@@ -85,21 +86,21 @@
             <section class="phase">
                 <h2 class="phase-title">Phase 3: The Architect</h2>
                 <div class="grid">
-                    <a href="module_7_the_archive.md" class="quest-card">
+                    <a href="#" class="quest-card" data-file="module_7_the_archive.md">
                         <div class="card-id">07</div>
                         <div class="card-content">
                             <h3>The Archive</h3>
                             <p>Permanent Memories</p>
                         </div>
                     </a>
-                    <a href="module_8_the_safety_net.md" class="quest-card">
+                    <a href="#" class="quest-card" data-file="module_8_the_safety_net.md">
                         <div class="card-id">08</div>
                         <div class="card-content">
                             <h3>The Safety Net</h3>
                             <p>Deflecting the Red Text</p>
                         </div>
                     </a>
-                    <a href="module_9_the_expansion_pack.md" class="quest-card">
+                    <a href="#" class="quest-card" data-file="module_9_the_expansion_pack.md">
                         <div class="card-id">09</div>
                         <div class="card-content">
                             <h3>The Expansion Pack</h3>
@@ -113,7 +114,7 @@
             <section class="phase final-phase">
                 <h2 class="phase-title">Phase 4: The Graduation</h2>
                 <div class="grid">
-                    <a href="capstone_projects.md" class="quest-card boss-card">
+                    <a href="#" class="quest-card boss-card" data-file="capstone_projects.md">
                         <div class="card-id">🏆</div>
                         <div class="card-content">
                             <h3>The Final Boss</h3>
@@ -124,6 +125,11 @@
             </section>
         </main>
 
+        <div id="content-view" class="content-view hidden">
+            <button id="back-btn" class="nav-btn">← Back to Map</button>
+            <div id="rendered-content"></div>
+        </div>
+
         <footer>
             <div class="resources">
                 <a href="visual_identity.md">🎨 Visual Identity</a> | 
@@ -132,5 +138,44 @@
             <p>&copy; 2026 Python Quest | Powered by PyBot</p>
         </footer>
     </div>
+
+    <script>
+        const cards = document.querySelectorAll('.quest-card');
+        const contentView = document.getElementById('content-view');
+        const mapView = document.getElementById('map-view');
+        const renderedContent = document.getElementById('rendered-content');
+        const backBtn = document.getElementById('back-btn');
+
+        cards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                e.preventDefault();
+                const file = card.getAttribute('data-file');
+                loadMarkdown(file);
+            });
+        });
+
+        backBtn.addEventListener('click', () => {
+            contentView.classList.add('hidden');
+            mapView.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        });
+
+        async function loadMarkdown(file) {
+            renderedContent.innerHTML = '<p class="loading">Loading quest...</p>';
+            mapView.classList.add('hidden');
+            contentView.classList.remove('hidden');
+            window.scrollTo(0, 0);
+
+            try {
+                const response = await fetch(file);
+                if (!response.ok) throw new Error('Quest not found');
+                const text = await response.text();
+                // marked parses GitHub-flavored markdown
+                renderedContent.innerHTML = marked.parse(text);
+            } catch (err) {
+                renderedContent.innerHTML = `<p style="color:red">⚠️ Failed to load quest: ${err.message}</p>`;
+            }
+        }
+    </script>
 </body>
 </html>

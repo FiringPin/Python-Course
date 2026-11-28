@@ -1,4 +1,5 @@
 # 🏛️ Module 6: The Vault
+![The Vault](Images/Python_Quest_Images/06_Module_6_The_Vault.jpg)
 **Quest 6: Organizing Your Loot**
 
 In a real adventure, you don't just find one item; you find hundreds! If you created a variable for every single item (`item1`, `item2`, `item3`), your code would become a nightmare. To solve this, Python gives us **Collections**.

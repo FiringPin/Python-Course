@@ -1,4 +1,5 @@
 # 🌟 Module 1: Hello, World!
+![Hello World](Images/Python_Quest_Images/01_Module_1_Hello_World.jpg)
 **Quest 1: The First Spark**
 
 Welcome to your first official lesson! In this module, we aren't just writing code; we are learning how to tell a computer exactly what to do.
@@ -6,7 +7,7 @@ Welcome to your first official lesson! In this module, we aren't just writing co
 ---
 
 ## 🤖 Meet Your Guide: PyBot!
-*(Imagine a cute little floating robot with a digital screen for a face and a tiny green python snake wrapped around its arm. PyBot is here to help you whenever you get stuck!)*
+![PyBot Guide](Images/Python_Quest_Images/00_Master_Character_PyBot.jpg)
 
 **PyBot says:** *"Hi there, Human! Ready to make some magic? Let's start by making the computer speak!"*
 

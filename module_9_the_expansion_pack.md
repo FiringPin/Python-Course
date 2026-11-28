@@ -1,4 +1,5 @@
 # 📦 Module 9: The Expansion Pack
+![The Expansion Pack](Images/Python_Quest_Images/09_Module_9_The_Expansion_Pack.jpg)
 **Quest 9: Using the Power of Others**
 
 You've learned how to build your own tools, but the best part about Python is that millions of other programmers have already built incredible tools for you to use. These are called **Modules**.

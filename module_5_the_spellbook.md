@@ -1,4 +1,5 @@
 # 📖 Module 5: The Spellbook
+![The Spellbook](Images/Python_Quest_Images/05_Module_5_The_Spellbook.jpg)
 **Quest 5: Creating Your Own Commands**
 
 Imagine if every time you wanted PyBot to make toast, you had to explain: "Go to the kitchen, put bread in the toaster, press the lever, wait two minutes..." That's a lot of work! Instead, you can create a "Spell" (a Function) called `make_toast()` and just call that one command.

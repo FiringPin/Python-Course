@@ -1,4 +1,5 @@
 # 🏆 The Final Boss: Capstone Projects
+![Final Boss Capstone](Images/Python_Quest_Images/10_Final_Boss_Capstone.jpg)
 
 You've reached the end of the quest! To earn your "Python Master" badge, you must complete one of the following projects. Each project has three tiers of completion.
 

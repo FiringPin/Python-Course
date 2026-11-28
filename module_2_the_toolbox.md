@@ -1,4 +1,5 @@
 # 🧰 Module 2: The Toolbox
+![The Toolbox](Images/Python_Quest_Images/02_Module_2_The_Toolbox.jpg)
 **Quest 2: Collecting Your Gear**
 
 You've made the computer speak, but right now, it has a very short memory. It can print things, but it can't *remember* them. In this module, we're going to give your programs a memory using **Variables**.

@@ -1,4 +1,5 @@
 # 🔄 Module 4: The Time Loop
+![The Time Loop](Images/Python_Quest_Images/04_Module_4_The_Time_Loop.jpg)
 **Quest 4: Mastering Repetition**
 
 Imagine you had to print "I will not talk in class" 1,000 times. You could write 1,000 `print()` statements, but that would be exhausting. In programming, when we want to repeat a task, we use **Loops**.

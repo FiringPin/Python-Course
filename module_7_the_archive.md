@@ -1,4 +1,5 @@
 # 📚 Module 7: The Archive
+![The Archive](Images/Python_Quest_Images/07_Module_7_The_Archive.jpg)
 **Quest 7: Permanent Memories**
 
 Until now, every time you stopped your program, all your data vanished. If you built a high-score list, it disappeared the moment the computer turned off. To fix this, we need to learn how to save data to the hard drive using **File I/O (Input/Output)**.
