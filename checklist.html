@@ -76,6 +76,28 @@
             margin-top: 8px;
         }
 
+        .save-status {
+            margin-top: 10px;
+            min-height: 1.4em;
+            font-size: 0.85rem;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .save-status.saved {
+            color: var(--accent-color);
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+        }
+
+        .save-status.warning {
+            color: #ff6b6b;
+        }
+
+        .save-status.info {
+            color: var(--gold);
+        }
+
         .phase {
             margin-bottom: 50px;
         }
@@ -248,6 +270,7 @@
                     <div class="progress-bar" id="progressBar"></div>
                 </div>
                 <div class="progress-text" id="progressText">0% Complete</div>
+                <div class="save-status" id="saveStatus" aria-live="polite">Enter your name above to auto-save progress</div>
             </div>
 
             <!-- Phase 1 -->
@@ -518,8 +541,9 @@
 
     <script>
         const STORAGE_KEY = 'pythonQuest_progress';
+        const LAST_STUDENT_KEY = 'pythonQuest_lastStudent';
 
-        // Module structure: id -> { totalItems, elementIds }
+        // Module structure: id -> { total, displayId }
         const modules = {
             module1: { total: 4, displayId: 'mod1-prog' },
             module2: { total: 4, displayId: 'mod2-prog' },
@@ -536,6 +560,7 @@
         const studentNameInput = document.getElementById('studentName');
         const progressBar = document.getElementById('progressBar');
         const progressText = document.getElementById('progressText');
+        const saveStatus = document.getElementById('saveStatus');
         const celebration = document.getElementById('celebration');
         const resetBtn = document.getElementById('resetBtn');
         const exportBtn = document.getElementById('exportBtn');
@@ -543,15 +568,52 @@
         let currentStudent = '';
         let allProgress = {};
 
+        // Update the visible save status indicator
+        function setSaveStatus(message, statusClass = '') {
+            saveStatus.textContent = message;
+            saveStatus.className = 'save-status' + (statusClass ? ` ${statusClass}` : '');
+        }
+
+        // Find a checkbox element using data-module and data-index attributes
+        function getCheckbox(moduleId, index) {
+            return document.querySelector(
+                `.checklist-item[data-module="${moduleId}"][data-index="${index}"] input[type="checkbox"]`
+            );
+        }
+
         // Load all progress from localStorage
         function loadAllProgress() {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : {};
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (err) {
+                setSaveStatus('⚠️ Could not read saved progress from browser storage', 'warning');
+                return {};
+            }
         }
 
         // Save all progress to localStorage
         function saveAllProgress() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
+                return true;
+            } catch (err) {
+                setSaveStatus('⚠️ Could not save progress to browser storage', 'warning');
+                return false;
+            }
+        }
+
+        // Persist the active student's name so it is restored on return
+        function saveLastStudent(name) {
+            try {
+                if (name) {
+                    localStorage.setItem(LAST_STUDENT_KEY, name);
+                } else {
+                    localStorage.removeItem(LAST_STUDENT_KEY);
+                }
+            } catch (err) {
+                // Ignore storage errors for last-student convenience key
+            }
         }
 
         // Get this student's progress object
@@ -562,24 +624,35 @@
 
         // Save this student's progress
         function saveStudentProgress(progress) {
-            if (!currentStudent) return;
+            if (!currentStudent) return false;
             allProgress[currentStudent] = progress;
-            saveAllProgress();
+            const saved = saveAllProgress();
+            if (saved) {
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                setSaveStatus(`✅ Saved for ${currentStudent} at ${time}`, 'saved');
+            }
+            return saved;
         }
 
         // Update a single checkbox
         function toggleItem(moduleId, itemIndex, checked) {
+            if (!currentStudent) {
+                setSaveStatus('⚠️ Enter your name above first to save progress', 'warning');
+                studentNameInput.focus();
+                render();
+                return;
+            }
+
             const progress = getStudentProgress();
-            const moduleKey = moduleId;
-            if (!progress[moduleKey]) progress[moduleKey] = [];
+            if (!progress[moduleId]) progress[moduleId] = [];
 
             if (checked) {
-                if (!progress[moduleKey].includes(itemIndex)) {
-                    progress[moduleKey].push(itemIndex);
-                    progress[moduleKey].sort((a, b) => a - b);
+                if (!progress[moduleId].includes(itemIndex)) {
+                    progress[moduleId].push(itemIndex);
+                    progress[moduleId].sort((a, b) => a - b);
                 }
             } else {
-                progress[moduleKey] = progress[moduleKey].filter(i => i !== itemIndex);
+                progress[moduleId] = progress[moduleId].filter(i => i !== itemIndex);
             }
 
             saveStudentProgress(progress);
@@ -606,10 +679,7 @@
 
                 // Update each checkbox
                 for (let i = 0; i < info.total; i++) {
-                    const cb = document.getElementById(`${moduleId.charAt(0)}${moduleId.slice(1)}i${i}`);
-                    // Fallback: build id from module+index pattern used in HTML
-                    const actualId = moduleId + 'i' + i;
-                    const cbEl = document.getElementById(actualId);
+                    const cbEl = getCheckbox(moduleId, i);
                     if (cbEl) {
                         cbEl.checked = checked.includes(i);
                         const itemEl = cbEl.closest('.checklist-item');
@@ -635,29 +705,57 @@
             }
         }
 
-        // Handle name change
-        studentNameInput.addEventListener('change', () => {
+        // Wire up checkbox and row click listeners
+        document.querySelectorAll('.checklist-item').forEach(item => {
+            const moduleId = item.dataset.module;
+            const itemIndex = Number(item.dataset.index);
+            const checkbox = item.querySelector('input[type="checkbox"]');
+            if (!checkbox) return;
+
+            checkbox.addEventListener('change', () => {
+                toggleItem(moduleId, itemIndex, checkbox.checked);
+            });
+
+            item.addEventListener('click', (e) => {
+                if (e.target === checkbox) return;
+                checkbox.checked = !checkbox.checked;
+                toggleItem(moduleId, itemIndex, checkbox.checked);
+            });
+        });
+
+        // Handle name updates immediately as the user types or commits
+        function handleNameChange() {
             const newName = studentNameInput.value.trim();
             if (newName === currentStudent) return;
 
             currentStudent = newName;
+            saveLastStudent(currentStudent);
             render();
-        });
 
-        // Also listen to input for immediate feedback
-        studentNameInput.addEventListener('input', () => {
-            // Don't auto-save on every keystroke, but we can track the current name
-        });
+            if (!currentStudent) {
+                setSaveStatus('Enter your name above to auto-save progress');
+            } else if (allProgress[currentStudent]) {
+                setSaveStatus(`✅ Loaded saved progress for ${currentStudent}`, 'saved');
+            } else {
+                setSaveStatus(`Ready to auto-save progress for ${currentStudent}`, 'info');
+            }
+        }
+
+        studentNameInput.addEventListener('input', handleNameChange);
+        studentNameInput.addEventListener('change', handleNameChange);
 
         // Reset progress for current student
         resetBtn.addEventListener('click', () => {
             if (!currentStudent) {
                 alert('Please enter your name first!');
+                studentNameInput.focus();
                 return;
             }
             if (confirm('Are you sure you want to reset all your progress? This cannot be undone!')) {
                 allProgress[currentStudent] = {};
-                saveAllProgress();
+                if (saveAllProgress()) {
+                    setSaveStatus(`🔄 Progress reset for ${currentStudent}`, 'info');
+                }
                 render();
             }
         });
@@ -666,6 +764,7 @@
         exportBtn.addEventListener('click', () => {
             if (!currentStudent) {
                 alert('Please enter your name first!');
+                studentNameInput.focus();
                 return;
             }
 
@@ -676,9 +775,8 @@
             for (const [moduleId, info] of Object.entries(modules)) {
                 const checked = progress[moduleId] || [];
                 content += `${moduleId.toUpperCase()}:\n`;
-                // We need the item labels - let's reconstruct from DOM
                 for (let i = 0; i < info.total; i++) {
-                    const cbEl = document.getElementById(moduleId + 'i' + i);
+                    const cbEl = getCheckbox(moduleId, i);
                     const label = cbEl ? cbEl.closest('.checklist-item').querySelector('.item-text').textContent : `Item ${i + 1}`;
                     const isDone = checked.includes(i) ? '✅' : '⬜';
                     content += `  ${isDone} ${label}\n`;
@@ -697,6 +795,20 @@
 
         // Initialize
         allProgress = loadAllProgress();
+        try {
+            const lastStudent = localStorage.getItem(LAST_STUDENT_KEY);
+            if (lastStudent) {
+                currentStudent = lastStudent;
+                studentNameInput.value = lastStudent;
+                if (allProgress[currentStudent]) {
+                    setSaveStatus(`✅ Loaded saved progress for ${currentStudent}`, 'saved');
+                } else {
+                    setSaveStatus(`Ready to auto-save progress for ${currentStudent}`, 'info');
+                }
+            }
+        } catch (err) {
+            // Ignore storage errors on init
+        }
         render();
     </script>
 </body>
